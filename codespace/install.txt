@@ -41,3 +41,7 @@ Color Theme
 
 Select:
 Preferences: Color Theme
+
+Ctrl + Shift + P
+Type:
+open chat
