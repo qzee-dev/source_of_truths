@@ -1,0 +1,801 @@
+I’ll first inventory the existing deployment and monitoring assets, then inspect the app’s build/runtime and observability conventions before changing or removing anything.
+
+Ran terminal command: git status --short && printf '\nTracked deployment-related files:\n' && git ls-files | grep -Ei '(^|/)(docker|compose|nginx|monitor|prometheus|grafana|alert|deploy|helm|k8s|kubernetes|otel|opentelemetry)'
+Tool execution failed with exit code 1
+
+Ran terminal command: find . -type f \( -iname 'Dockerfile*' -o -iname '*compose*.yml' -o -iname '*compose*.yaml' -o -iname '*nginx*' -o -iname '*prometheus*' -o -iname '*grafana*' -o -iname '*alertmanager*' -o -iname '*.yaml' -o -iname '*.yml' \) -not -path '*/node_modules/*' -not -path '*/.git/*' | sort
+
+Read 
+Completed with input: {
+  "path": "/workspaces/start-up/degems-ecommerce-application/package.json"
+}
+
+Read 
+Completed with input: {
+  "path": "/workspaces/start-up/degems-ecommerce-application/docker-compose.production.yml"
+}
+
+Read 
+Completed with input: {
+  "path": "/workspaces/start-up/degems-ecommerce-application/docker-compose.yml"
+}
+
+Read 
+Completed with input: {
+  "path": "/workspaces/start-up/degems-ecommerce-application/docs/PRODUCTION_CONTAINERIZATION_REPORT.md"
+}
+
+Ran terminal command: git status --short --untracked-files=all && printf '\nRoot details:\n' && git rev-parse --show-toplevel && printf '\nNested repository check:\n' && git -C degems-ecommerce-application rev-parse --show-toplevel 2>/dev/null || true && git -C degems-ecommerce-application status --short --untracked-files=all 2>/dev/null || true
+
+Ran terminal command: find degems-ecommerce-application -type f -not -path '*/node_modules/*' -not -path '*/.git/*' -not -path '*/.next/*' | sort | sed -n '1,260p'
+
+Read 
+Completed with input: {
+  "path": "/workspaces/start-up/degems-ecommerce-application/Dockerfile.storefront"
+}
+
+Read 
+Completed with input: {
+  "path": "/workspaces/start-up/degems-ecommerce-application/Dockerfile.admin"
+}
+
+Read 
+Completed with input: {
+  "path": "/workspaces/start-up/degems-ecommerce-application/Dockerfile.dispatch"
+}
+
+Read 
+Completed with input: {
+  "path": "/workspaces/start-up/degems-ecommerce-application/Dockerfile.ui"
+}
+
+Read 
+Completed with input: {
+  "path": "/workspaces/start-up/degems-ecommerce-application/apps/api/Dockerfile"
+}
+
+Read 
+Completed with input: {
+  "path": "/workspaces/start-up/degems-ecommerce-application/monitoring/prometheus.yml"
+}
+
+The application directory already contains extensive uncommitted changes, including several deployment files. I’ll preserve those and restrict edits to new standardized assets plus directly related deployment documentation; I’ll also avoid claiming behavioral guarantees beyond what the repository supports.
+
+Read 
+Completed with input: {
+  "path": "/workspaces/start-up/degems-ecommerce-application/AGENTS.md"
+}
+
+Read 
+Completed with input: {
+  "path": "/workspaces/start-up/degems-ecommerce-application/apps/api/AGENTS.md"
+}
+
+Read 
+Completed with input: {
+  "path": "/workspaces/start-up/degems-ecommerce-application/.dockerignore"
+}
+
+Read 
+Completed with input: {
+  "path": "/workspaces/start-up/degems-ecommerce-application/monitoring/alerts.yml"
+}
+
+Read 
+Completed with input: {
+  "path": "/workspaces/start-up/degems-ecommerce-application/monitoring/grafana/provisioning/datasources/prometheus.yml"
+}
+
+Read 
+Completed with input: {
+  "path": "/workspaces/start-up/degems-ecommerce-application/monitoring/grafana/provisioning/dashboards/dashboards.yml"
+}
+
+Read 
+Completed with input: {
+  "path": "/workspaces/start-up/degems-ecommerce-application/deploy/nginx.conf.template"
+}
+
+Read 
+Completed with input: {
+  "path": "/workspaces/start-up/degems-ecommerce-application/deploy/nginx.production.conf.template"
+}
+
+Read 
+Completed with input: {
+  "path": "/workspaces/start-up/degems-ecommerce-application/apps/api/src/lib/metrics.ts"
+}
+
+Read 
+Completed with input: {
+  "path": "/workspaces/start-up/degems-ecommerce-application/apps/api/src/lib/http-metrics.ts"
+}
+
+Read 
+Completed with input: {
+  "path": "/workspaces/start-up/degems-ecommerce-application/apps/api/src/app/api/metrics/route.ts"
+}
+
+Read 
+Completed with input: {
+  "path": "/workspaces/start-up/degems-ecommerce-application/apps/api/src/instrumentation.ts"
+}
+
+Search for `record(HttpRequest|CheckoutOnboarding|OrderStatus|PaymentStatus|ReservationEv...`
+
+Search for `healthz|health|DATABASE_URL|NEXTAUTH_URL|BACKEND_API_URL|STOREFRONT_URL|output:`
+
+Read 
+Completed with input: {
+  "path": "/workspaces/start-up/degems-ecommerce-application/apps/api/src/app/api/health/route.ts"
+}
+
+Read 
+Completed with input: {
+  "path": "/workspaces/start-up/degems-ecommerce-application/apps/storefront/next.config.ts"
+}
+
+Read 
+Completed with input: {
+  "path": "/workspaces/start-up/degems-ecommerce-application/apps/admin/next.config.ts"
+}
+
+Read 
+Completed with input: {
+  "path": "/workspaces/start-up/degems-ecommerce-application/apps/dispatch/next.config.ts"
+}
+
+Read 
+Completed with input: {
+  "path": "/workspaces/start-up/degems-ecommerce-application/apps/api/next.config.ts"
+}
+
+Read 
+Completed with input: {
+  "path": "/workspaces/start-up/degems-ecommerce-application/.github/workflows/build-containers.yml"
+}
+
+Read 
+Completed with input: {
+  "path": "/workspaces/start-up/degems-ecommerce-application/docs/DEGEMS_PRODUCTION_GAPS_REPORT.md"
+}
+
+Ran terminal command: command -v docker || true; docker compose version 2>/dev/null || true; command -v podman || true; command -v nginx || true; command -v promtool || true; command -v yamllint || true
+
+Read 
+Completed with input: {
+  "path": "/workspaces/start-up/degems-ecommerce-application/apps/api/package.json"
+}
+
+Read 
+Completed with input: {
+  "path": "/workspaces/start-up/degems-ecommerce-application/apps/storefront/package.json"
+}
+
+Read 
+Completed with input: {
+  "path": "/workspaces/start-up/degems-ecommerce-application/apps/admin/package.json"
+}
+
+Read 
+Completed with input: {
+  "path": "/workspaces/start-up/degems-ecommerce-application/apps/dispatch/package.json"
+}
+
+Read 
+Completed with input: {
+  "path": "/workspaces/start-up/degems-ecommerce-application/pnpm-workspace.yaml"
+}
+
+Read 
+Completed with input: {
+  "path": "/workspaces/start-up/degems-ecommerce-application/apps/api/src/lib/coupons.ts"
+}
+
+Read 
+Completed with input: {
+  "path": "/workspaces/start-up/degems-ecommerce-application/apps/api/src/lib/return-refund-allocation.ts"
+}
+
+Read 
+Completed with input: {
+  "path": "/workspaces/start-up/degems-ecommerce-application/apps/api/src/lib/notifications.ts"
+}
+
+Read 
+Completed with input: {
+  "path": "/workspaces/start-up/degems-ecommerce-application/apps/api/src/lib/paystack.ts"
+}
+
+Read 
+Completed with input: {
+  "path": "/workspaces/start-up/degems-ecommerce-application/apps/api/src/app/api/webhooks/paystack/route.ts"
+}
+
+Read 
+Completed with input: {
+  "path": "/workspaces/start-up/degems-ecommerce-application/apps/api/src/app/api/admin/returns/route.ts"
+}
+
+Ran terminal command: docker info --format '{{.ServerVersion}}' 2>&1 || true; printf '\nNginx/monitoring validators:\n'; command -v docker; command -v promtool; command -v yq; command -v python3
+
+Search for `Dockerfile\.(storefront|admin|dispatch|ui)|apps/api/Dockerfile|docker-compose...`
+
+Search for `export const (GET|POST|PATCH|PUT|DELETE)`
+
+Read 
+Completed with input: {
+  "path": "/workspaces/start-up/degems-ecommerce-application/README.md"
+}
+
+Read 
+Completed with input: {
+  "path": "/workspaces/start-up/degems-ecommerce-application/deploy/certs/README.md"
+}
+
+Search for `transaction|couponRedemption|returnRequest|auditLog|payment|fulfillmentEvent|...`
+
+Ran terminal command: find monitoring/grafana -maxdepth 4 -type f -print | sort; printf '\nMonitoring directory status:\n'; git -C . status --short monitoring
+
+Search for `export async function (createOrder|expire)|async function (createOrder|expire...`
+
+Search for `export async function (receivePaystackWebhook|settlePendingOrderPayment|recon...`
+
+Search for `export async function|fulfillmentEvent|auditLog|\$transaction`
+
+Search for `JSON|console\.|logger|auditLog|fulfillmentEvent|\$transaction|notification`
+
+Ran terminal command: python3 - <<'PY'
+from pathlib import Path
+root=Path('apps/api/src/app/api')
+routes=list(root.rglob('route.ts'))
+inst=[p for p in routes if 'instrumentHttpHandler' in p.read_text()]
+print(f'API route modules: {len(routes)}; with instrumentHttpHandler: {len(inst)}; without: {len(routes)-len(inst)}')
+for p in routes:
+    if p not in inst:
+        print(p)
+PY
+
+Ran terminal command: cd degems-ecommerce-application && python3 - <<'PY'
+from pathlib import Path
+root=Path('apps/api/src/app/api')
+routes=sorted(root.rglob('route.ts'))
+inst=[p for p in routes if 'instrumentHttpHandler' in p.read_text()]
+print(f'API route modules: {len(routes)}; instrumented: {len(inst)}; missing: {len(routes)-len(inst)}')
+for p in routes:
+    if p not in inst:
+        print(p)
+PY
+
+The audit found a usable API metrics foundation (all 62 API route modules wrap HTTP handlers), but no native request instrumentation for the three Next.js frontends. I’ll expose API metrics and probe frontend availability without inventing app-level counters, and I’ll document that limitation as a readiness gap.
+
+Edit , , , , , , , 
+
+"Apply Patch" failed
+Completed with input: {"path":"/workspaces/start-up/degems-ecommerce-application/monitoring/grafana/provisioning/dashboards/dashboards.yml"}
+Tool execution failed: Error: File already exists: /workspaces/start-up/degems-ecommerce-application/monitoring/grafana/dashboards/degems-overview.json
+
+Read 
+Completed with input: {
+  "path": "/workspaces/start-up/degems-ecommerce-application/monitoring/grafana/dashboards/degems-overview.json"
+}
+
+Read 
+Completed with input: {
+  "path": "/workspaces/start-up/degems-ecommerce-application/monitoring/prometheus.yml"
+}
+
+Read 
+Completed with input: {
+  "path": "/workspaces/start-up/degems-ecommerce-application/monitoring/alerts.yml"
+}
+
+Read 
+Completed with input: {
+  "path": "/workspaces/start-up/degems-ecommerce-application/monitoring/grafana/provisioning/dashboards/dashboards.yml"
+}
+
+Ran terminal command: git -C degems-ecommerce-application status --short --untracked-files=all | grep -E 'monitoring|docker/|nginx/' || true; find degems-ecommerce-application/monitoring/grafana -maxdepth 4 -type f -print | sort
+
+"Apply Patch" failed
+Completed with input: "*** Begin Patch\n*** Add File: /workspaces/start-up/degems-ecommerce-application/docker-compose.production.yml\n+name: degems-production\n+\n+x-logging: &default-logging\n+  driver: json-file\n+  options:\n+    max-size: 10m\n+    max-file: \"5\"\n+\n+services:\n+  nginx:\n+    image: nginx:stable-alpine\n+    restart: unless-stopped\n+    depends_on:\n+      storefront:\n+        condition: service_started\n+      admin:\n+        condition: service_started\n+      dispatch:\n+        condition: service_started\n+      api:\n+        condition: service_started\n+    ports:\n+      - \"80:80\"\n+      - \"443:443\"\n+    volumes:\n+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro\n+      - ./nginx/conf.d/proxy-common.conf:/etc/nginx/conf.d/proxy-common.conf:ro\n+      - ./deploy/certs:/etc/nginx/certs:ro\n+    healthcheck:\n+      test: [\"CMD-SHELL\", \"wget -q --spider http://127.0.0.1/healthz || exit 1\"]\n+      interval: 30s\n+      timeout: 5s\n+      start_period: 5s\n+      retries: 3\n+    logging: *default-logging\n+    networks:\n+      - app\n+\n+  storefront:\n+    build:\n+      context: .\n+      dockerfile: docker/storefront.Dockerfile\n+      args:\n+        BACKEND_API_URL: ${BACKEND_API_URL:?Set BACKEND_API_URL=https://api.degems.com}\n+        STOREFRONT_URL: ${STOREFRONT_URL:?Set STOREFRONT_URL=https://storefront.degems.com}\n+    image: ${IMAGE_PREFIX:-ghcr.io/phemy-olowo/degems}-storefront:${IMAGE_TAG:-latest}\n+    restart: unless-stopped\n+    expose:\n+      - \"3000\"\n+    environment:\n+      BACKEND_API_URL: ${BACKEND_API_URL:?Set BACKEND_API_URL=https://api.degems.com}\n+      STOREFRONT_URL: ${STOREFRONT_URL:?Set STOREFRONT_URL=https://storefront.degems.com}\n+      NODE_ENV: production\n+      HOSTNAME: 0.0.0.0\n+      PORT: \"3000\"\n+    depends_on:\n+      api:\n+        condition: service_started\n+    healthcheck:\n+      test: [\"CMD\", \"node\", \"-e\", \"fetch('http://127.0.0.1:3000/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\"]\n+      interval: 30s\n+      timeout: 5s\n+      start_period: 20s\n+      retries: 3\n+    logging: *default-logging\n+    networks:\n+      - app\n+\n+  admin:\n+    build:\n+      context: .\n+      dockerfile: docker/admin.Dockerfile\n+      args:\n+        BACKEND_API_URL: ${BACKEND_API_URL:?Set BACKEND_API_URL=https://api.degems.com}\n+    image: ${IMAGE_PREFIX:-ghcr.io/phemy-olowo/degems}-admin:${IMAGE_TAG:-latest}\n+    restart: unless-stopped\n+    expose:\n+      - \"3000\"\n+    environment:\n+      BACKEND_API_URL: ${BACKEND_API_URL:?Set BACKEND_API_URL=https://api.degems.com}\n+      NODE_ENV: production\n+      HOSTNAME: 0.0.0.0\n+      PORT: \"3000\"\n+      NEXTAUTH_URL: ${NEXTAUTH_ADMIN_URL:?Set NEXTAUTH_ADMIN_URL=https://admin.degems.com}\n+      NEXTAUTH_SECRET: ${NEXTAUTH_SECRET:?Set NEXTAUTH_SECRET}\n+    depends_on:\n+      api:\n+        condition: service_started\n+    healthcheck:\n+      test: [\"CMD\", \"node\", \"-e\", \"fetch('http://127.0.0.1:3000/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\"]\n+      interval: 30s\n+      timeout: 5s\n+      start_period: 20s\n+      retries: 3\n+    logging: *default-logging\n+    networks:\n+      - app\n+\n+  dispatch:\n+    build:\n+      context: .\n+      dockerfile: docker/dispatch.Dockerfile\n+      args:\n+        BACKEND_API_URL: ${BACKEND_API_URL:?Set BACKEND_API_URL=https://api.degems.com}\n+    image: ${IMAGE_PREFIX:-ghcr.io/phemy-olowo/degems}-dispatch:${IMAGE_TAG:-latest}\n+    restart: unless-stopped\n+    expose:\n+      - \"3000\"\n+    environment:\n+      BACKEND_API_URL: ${BACKEND_API_URL:?Set BACKEND_API_URL=https://api.degems.com}\n+      NODE_ENV: production\n+      HOSTNAME: 0.0.0.0\n+      PORT: \"3000\"\n+      NEXTAUTH_URL: ${NEXTAUTH_DISPATCH_URL:?Set NEXTAUTH_DISPATCH_URL=https://dispatch.degems.com}\n+      NEXTAUTH_SECRET: ${NEXTAUTH_SECRET:?Set NEXTAUTH_SECRET}\n+    depends_on:\n+      api:\n+        condition: service_started\n+    healthcheck:\n+      test: [\"CMD\", \"node\", \"-e\", \"fetch('http://127.0.0.1:3000/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\"]\n+      interval: 30s\n+      timeout: 5s\n+      start_period: 20s\n+      retries: 3\n+    logging: *default-logging\n+    networks:\n+      - app\n+\n+  api:\n+    build:\n+      context: .\n+      dockerfile: docker/api.Dockerfile\n+    image: ${IMAGE_PREFIX:-ghcr.io/phemy-olowo/degems}-api:${IMAGE_TAG:-latest}\n+    restart: unless-stopped\n+    expose:\n+      - \"3000\"\n+    env_file:\n+      - path: ${API_ENV_FILE:-.env.production}\n+        required: true\n+    environment:\n+      NODE_ENV: production\n+      HOSTNAME: 0.0.0.0\n+      PORT: \"3000\"\n+      NEXTAUTH_URL: ${API_NEXTAUTH_URL:?Set API_NEXTAUTH_URL=https://api.degems.com}\n+      NEXTAUTH_SECRET: ${NEXTAUTH_SECRET:?Set NEXTAUTH_SECRET}\n+      METRICS_BEARER_TOKEN_FILE: /run/secrets/metrics_bearer_token\n+    secrets:\n+      - metrics_bearer_token\n+    healthcheck:\n+      test: [\"CMD\", \"node\", \"-e\", \"fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\"]\n+      interval: 30s\n+      timeout: 5s\n+      start_period: 30s\n+      retries: 3\n+    logging: *default-logging\n+    networks:\n+      - app\n+\n+  prometheus:\n+    image: prom/prometheus:v3.16.0\n+    restart: unless-stopped\n+    command:\n+      - --config.file=/etc/prometheus/prometheus.yml\n+      - --storage.tsdb.path=/prometheus\n+      - --storage.tsdb.retention.time=15d\n+      - --storage.tsdb.retention.size=8GB\n+    volumes:\n+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro\n+      - ./monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro\n+      - prometheus-data:/prometheus\n+    secrets:\n+      - metrics_bearer_token\n+    expose:\n+      - \"9090\"\n+    depends_on:\n+      api:\n+        condition: service_started\n+      alertmanager:\n+        condition: service_started\n+      blackbox-exporter:\n+        condition: service_started\n+    healthcheck:\n+      test: [\"CMD-SHELL\", \"wget -q --spider http://127.0.0.1:9090/-/healthy || exit 1\"]\n+      interval: 30s\n+      timeout: 5s\n+      start_period: 10s\n+      retries: 3\n+    logging: *default-logging\n+    networks:\n+      - app\n+      - observability\n+\n+  grafana:\n+    image: grafana/grafana:13.3.1-slim\n+    restart: unless-stopped\n+    depends_on:\n+      prometheus:\n+        condition: service_started\n+    environment:\n+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}\n+      GF_SECURITY_ADMIN_PASSWORD__FILE: /run/secrets/grafana_admin_password\n+      GF_USERS_ALLOW_SIGN_UP: \"false\"\n+      GF_AUTH_ANONYMOUS_ENABLED: \"false\"\n+      GF_SERVER_HTTP_ADDR: 0.0.0.0\n+      GF_SERVER_HTTP_PORT: \"3000\"\n+    ports:\n+      - \"127.0.0.1:3001:3000\"\n+    volumes:\n+      - grafana-data:/var/lib/grafana\n+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro\n+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro\n+    secrets:\n+      - grafana_admin_password\n+    healthcheck:\n+      test: [\"CMD-SHELL\", \"wget -q --spider http://127.0.0.1:3000/api/health || exit 1\"]\n+      interval: 30s\n+      timeout: 5s\n+      start_period: 20s\n+      retries: 3\n+    logging: *default-logging\n+    networks:\n+      - observability\n+\n+  alertmanager:\n+    image: prom/alertmanager:v0.28.1\n+    restart: unless-stopped\n+    command:\n+      - --config.file=/etc/alertmanager/alertmanager.yml\n+      - --storage.path=/alertmanager\n+    volumes:\n+      - ./monitoring/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro\n+      - alertmanager-data:/alertmanager\n+    secrets:\n+      - alertmanager_webhook_url\n+    expose:\n+      - \"9093\"\n+    healthcheck:\n+      test: [\"CMD-SHELL\", \"wget -q --spider http://127.0.0.1:9093/-/healthy || exit 1\"]\n+      interval: 30s\n+      timeout: 5s\n+      start_period: 10s\n+      retries: 3\n+    logging: *default-logging\n+    networks:\n+      - observability\n+\n+  blackbox-exporter:\n+    image: prom/blackbox-exporter:v0.27.0\n+    restart: unless-stopped\n+    command:\n+      - --config.file=/etc/blackbox_exporter/blackbox.yml\n+    volumes:\n+      - ./monitoring/blackbox.yml:/etc/blackbox_exporter/blackbox.yml:ro\n+    expose:\n+      - \"9115\"\n+    healthcheck:\n+      test: [\"CMD-SHELL\", \"wget -q --spider http://127.0.0.1:9115/ || exit 1\"]\n+      interval: 30s\n+      timeout: 5s\n+      start_period: 5s\n+      retries: 3\n+    logging: *default-logging\n+    networks:\n+      - app\n+\n+  node-exporter:\n+    image: prom/node-exporter:v1.9.1\n+    restart: unless-stopped\n+    profiles:\n+      - host-metrics\n+    command:\n+      - --path.rootfs=/host\n+      - --path.procfs=/host/proc\n+      - --path.sysfs=/host/sys\n+      - --collector.filesystem.mount-points-exclude=^/(dev|proc|sys|var/lib/docker/.+|var/lib/containers/storage/.+)($|/)\n+    pid: host\n+    volumes:\n+      - /:/host:ro,rslave\n+      - /proc:/host/proc:ro\n+      - /sys:/host/sys:ro\n+    expose:\n+      - \"9100\"\n+    logging: *default-logging\n+    networks:\n+      - app\n+\n+  cadvisor:\n+    image: gcr.io/cadvisor/cadvisor:v0.52.1\n+    restart: unless-stopped\n+    profiles:\n+      - host-metrics\n+    privileged: true\n+    volumes:\n+      - /:/rootfs:ro\n+      - /var/run:/var/run:ro\n+      - /sys:/sys:ro\n+      - /var/lib/docker:/var/lib/docker:ro\n+      - /dev/disk:/dev/disk:ro\n+    expose:\n+      - \"8080\"\n+    logging: *default-logging\n+    networks:\n+      - app\n+\n+secrets:\n+  metrics_bearer_token:\n+    file: ${METRICS_BEARER_TOKEN_FILE:?Set METRICS_BEARER_TOKEN_FILE to a protected file}\n+  grafana_admin_password:\n+    file: ${GRAFANA_ADMIN_PASSWORD_FILE:?Set GRAFANA_ADMIN_PASSWORD_FILE to a protected file}\n+  alertmanager_webhook_url:\n+    file: ${ALERTMANAGER_WEBHOOK_URL_FILE:?Set ALERTMANAGER_WEBHOOK_URL_FILE to a protected file}\n+\n+volumes:\n+  prometheus-data:\n+  grafana-data:\n+  alertmanager-data:\n+\n+networks:\n+  app:\n+    name: degems-app\n+  observability:\n+    name: degems-observability\n*** Add File: /workspaces/start-up/degems-ecommerce-application/docker-compose.observability.yml\n+name: degems-observability\n+\n+x-logging: &default-logging\n+  driver: json-file\n+  options:\n+    max-size: 10m\n+    max-file: \"5\"\n+\n+services:\n+  prometheus:\n+    image: prom/prometheus:v3.16.0\n+    restart: unless-stopped\n+    command:\n+      - --config.file=/etc/prometheus/prometheus.yml\n+      - --storage.tsdb.path=/prometheus\n+      - --storage.tsdb.retention.time=15d\n+      - --storage.tsdb.retention.size=8GB\n+    volumes:\n+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro\n+      - ./monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro\n+      - prometheus-data:/prometheus\n+    secrets:\n+      - metrics_bearer_token\n+    expose:\n+      - \"9090\"\n+    depends_on:\n+      alertmanager:\n+        condition: service_started\n+      blackbox-exporter:\n+        condition: service_started\n+    healthcheck:\n+      test: [\"CMD-SHELL\", \"wget -q --spider http://127.0.0.1:9090/-/healthy || exit 1\"]\n+      interval: 30s\n+      timeout: 5s\n+      start_period: 10s\n+      retries: 3\n+    logging: *default-logging\n+    networks:\n+      - app\n+      - observability\n+\n+  grafana:\n+    image: grafana/grafana:13.3.1-slim\n+    restart: unless-stopped\n+    depends_on:\n+      prometheus:\n+        condition: service_started\n+    environment:\n+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}\n+      GF_SECURITY_ADMIN_PASSWORD__FILE: /run/secrets/grafana_admin_password\n+      GF_USERS_ALLOW_SIGN_UP: \"false\"\n+      GF_AUTH_ANONYMOUS_ENABLED: \"false\"\n+      GF_SERVER_HTTP_ADDR: 0.0.0.0\n+      GF_SERVER_HTTP_PORT: \"3000\"\n+    ports:\n+      - \"127.0.0.1:3001:3000\"\n+    volumes:\n+      - grafana-data:/var/lib/grafana\n+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro\n+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro\n+    secrets:\n+      - grafana_admin_password\n+    healthcheck:\n+      test: [\"CMD-SHELL\", \"wget -q --spider http://127.0.0.1:3000/api/health || exit 1\"]\n+      interval: 30s\n+      timeout: 5s\n+      start_period: 20s\n+      retries: 3\n+    logging: *default-logging\n+    networks:\n+      - observability\n+\n+  alertmanager:\n+    image: prom/alertmanager:v0.28.1\n+    restart: unless-stopped\n+    command:\n+      - --config.file=/etc/alertmanager/alertmanager.yml\n+      - --storage.path=/alertmanager\n+    volumes:\n+      - ./monitoring/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro\n+      - alertmanager-data:/alertmanager\n+    secrets:\n+      - alertmanager_webhook_url\n+    expose:\n+      - \"9093\"\n+    healthcheck:\n+      test: [\"CMD-SHELL\", \"wget -q --spider http://127.0.0.1:9093/-/healthy || exit 1\"]\n+      interval: 30s\n+      timeout: 5s\n+      start_period: 10s\n+      retries: 3\n+    logging: *default-logging\n+    networks:\n+      - observability\n+\n+  blackbox-exporter:\n+    image: prom/blackbox-exporter:v0.27.0\n+    restart: unless-stopped\n+    command:\n+      - --config.file=/etc/blackbox_exporter/blackbox.yml\n+    volumes:\n+      - ./monitoring/blackbox.yml:/etc/blackbox_exporter/blackbox.yml:ro\n+    expose:\n+      - \"9115\"\n+    healthcheck:\n+      test: [\"CMD-SHELL\", \"wget -q --spider http://127.0.0.1:9115/ || exit 1\"]\n+      interval: 30s\n+      timeout: 5s\n+      start_period: 5s\n+      retries: 3\n+    logging: *default-logging\n+    networks:\n+      - app\n+\n+  node-exporter:\n+    image: prom/node-exporter:v1.9.1\n+    restart: unless-stopped\n+    profiles:\n+      - host-metrics\n+    command:\n+      - --path.rootfs=/host\n+      - --path.procfs=/host/proc\n+      - --path.sysfs=/host/sys\n+      - --collector.filesystem.mount-points-exclude=^/(dev|proc|sys|var/lib/docker/.+|var/lib/containers/storage/.+)($|/)\n+    pid: host\n+    volumes:\n+      - /:/host:ro,rslave\n+      - /proc:/host/proc:ro\n+      - /sys:/host/sys:ro\n+    expose:\n+      - \"9100\"\n+    logging: *default-logging\n+    networks:\n+      - app\n+\n+  cadvisor:\n+    image: gcr.io/cadvisor/cadvisor:v0.52.1\n+    restart: unless-stopped\n+    profiles:\n+      - host-metrics\n+    privileged: true\n+    volumes:\n+      - /:/rootfs:ro\n+      - /var/run:/var/run:ro\n+      - /sys:/sys:ro\n+      - /var/lib/docker:/var/lib/docker:ro\n+      - /dev/disk:/dev/disk:ro\n+    expose:\n+      - \"8080\"\n+    logging: *default-logging\n+    networks:\n+      - app\n+\n+secrets:\n+  metrics_bearer_token:\n+    file: ${METRICS_BEARER_TOKEN_FILE:?Set METRICS_BEARER_TOKEN_FILE to a protected file}\n+  grafana_admin_password:\n+    file: ${GRAFANA_ADMIN_PASSWORD_FILE:?Set GRAFANA_ADMIN_PASSWORD_FILE to a protected file}\n+  alertmanager_webhook_url:\n+    file: ${ALERTMANAGER_WEBHOOK_URL_FILE:?Set ALERTMANAGER_WEBHOOK_URL_FILE to a protected file}\n+\n+volumes:\n+  prometheus-data:\n+  grafana-data:\n+  alertmanager-data:\n+\n+networks:\n+  app:\n+    external: true\n+    name: degems-app\n+  observability:\n+    name: degems-observability\n*** End Patch\n"
+Tool execution failed: Failed to apply patch: Error: File already exists: /workspaces/start-up/degems-ecommerce-application/docker-compose.production.yml
+
+Edit 
+
+Edit , 
+
+Read 
+Completed with input: {
+  "path": "/workspaces/start-up/degems-ecommerce-application/.github/workflows/ci.yml"
+}
+
+Read 
+Completed with input: {
+  "path": "/workspaces/start-up/degems-ecommerce-application/docs/PRODUCTION_CONTAINERIZATION_REPORT.md"
+}
+
+Search for `docker-compose\.production|docker-compose\.yml|Dockerfile\.ui|Dockerfile\.sto...`
+
+Ran terminal command: find degems-ecommerce-application -maxdepth 4 -type f \( -iname 'Dockerfile*' -o -iname '*compose*.yml' -o -iname '*compose*.yaml' -o -iname '*nginx*' -o -iname '*prometheus*' -o -iname '*grafana*' -o -iname '*alertmanager*' -o -iname '*.yaml' -o -iname '*.yml' \) -not -path '*/node_modules/*' -not -path '*/.git/*' | sort
+
+Edit , 
+
+Edit , 
+
+Edit , 
+
+Read 
+Completed with input: {
+  "path": "/workspaces/start-up/degems-ecommerce-application/.dockerignore"
+}
+
+Edit 
+
+Edit 
+
+Read , lines 100 to 230
+Completed with input: {
+  "path": "/workspaces/start-up/degems-ecommerce-application/monitoring/grafana/dashboards/degems-overview.json",
+  "view_range": [
+    100,
+    230
+  ]
+}
+
+Edit 
+
+Edit 
+
+Edit 
+
+Edit 
+
+Edit , , , , , , , 
+
+Edit , , , 
+
+Ran terminal command: tmpdir=$(mktemp -d /tmp/degems-compose-check.XXXXXX)
+printf '0123456789abcdef0123456789abcdef' > "$tmpdir/metrics"
+printf 'validation-only-password' > "$tmpdir/grafana"
+printf 'https://alerts.example.invalid/webhook' > "$tmpdir/webhook"
+BACKEND_API_URL=https://api.degems.com STOREFRONT_URL=https://storefront.degems.com API_NEXTAUTH_URL=https://api.degems.com NEXTAUTH_ADMIN_URL=https://admin.degems.com NEXTAUTH_DISPATCH_URL=https://dispatch.degems.com NEXTAUTH_SECRET=validation-only-secret API_ENV_FILE=/dev/null METRICS_BEARER_TOKEN_FILE="$tmpdir/metrics" GRAFANA_ADMIN_PASSWORD_FILE="$tmpdir/grafana" ALERTMANAGER_WEBHOOK_URL_FILE="$tmpdir/webhook" docker compose --env-file /dev/null -f docker-compose.production.yml config --quiet && BACKEND_API_URL=https://api.degems.com STOREFRONT_URL=https://storefront.degems.com API_NEXTAUTH_URL=https://api.degems.com NEXTAUTH_ADMIN_URL=https://admin.degems.com NEXTAUTH_DISPATCH_URL=https://dispatch.degems.com NEXTAUTH_SECRET=validation-only-secret API_ENV_FILE=/dev/null METRICS_BEARER_TOKEN_FILE="$tmpdir/metrics" GRAFANA_ADMIN_PASSWORD_FILE="$tmpdir/grafana" ALERTMANAGER_WEBHOOK_URL_FILE="$tmpdir/webhook" docker compose --env-file /dev/null -f docker-compose.observability.yml config --quiet
+result=$?
+rm -f -- "$tmpdir/metrics" "$tmpdir/grafana" "$tmpdir/webhook"
+rmdir -- "$tmpdir"
+exit "$result"
+Tool execution failed with exit code 1
+
+Ran terminal command: cd degems-ecommerce-application && tmpdir=$(mktemp -d /tmp/degems-compose-check.XXXXXX)
+printf '0123456789abcdef0123456789abcdef' > "$tmpdir/metrics"
+printf 'validation-only-password' > "$tmpdir/grafana"
+printf 'https://alerts.example.invalid/webhook' > "$tmpdir/webhook"
+BACKEND_API_URL=https://api.degems.com STOREFRONT_URL=https://storefront.degems.com API_NEXTAUTH_URL=https://api.degems.com NEXTAUTH_ADMIN_URL=https://admin.degems.com NEXTAUTH_DISPATCH_URL=https://dispatch.degems.com NEXTAUTH_SECRET=validation-only-secret API_ENV_FILE=/dev/null METRICS_BEARER_TOKEN_FILE="$tmpdir/metrics" GRAFANA_ADMIN_PASSWORD_FILE="$tmpdir/grafana" ALERTMANAGER_WEBHOOK_URL_FILE="$tmpdir/webhook" docker compose --env-file /dev/null -f docker-compose.production.yml config --quiet && BACKEND_API_URL=https://api.degems.com STOREFRONT_URL=https://storefront.degems.com API_NEXTAUTH_URL=https://api.degems.com NEXTAUTH_ADMIN_URL=https://admin.degems.com NEXTAUTH_DISPATCH_URL=https://dispatch.degems.com NEXTAUTH_SECRET=validation-only-secret API_ENV_FILE=/dev/null METRICS_BEARER_TOKEN_FILE="$tmpdir/metrics" GRAFANA_ADMIN_PASSWORD_FILE="$tmpdir/grafana" ALERTMANAGER_WEBHOOK_URL_FILE="$tmpdir/webhook" docker compose --env-file /dev/null -f docker-compose.observability.yml config --quiet
+result=$?
+rm -f -- "$tmpdir/metrics" "$tmpdir/grafana" "$tmpdir/webhook"
+rmdir -- "$tmpdir"
+exit "$result"
+
+The legacy image definitions, duplicate Compose stack, and templated Nginx configs have been removed after their callers were switched to the new assets. Both Compose files now pass configuration parsing; next I’m building the four app images and validating the monitoring/proxy configs.
+
+Ran terminal command: cd degems-ecommerce-application && tmpdir=$(mktemp -d /tmp/degems-image-check.XXXXXX)
+printf '0123456789abcdef0123456789abcdef' > "$tmpdir/metrics"
+printf 'validation-only-password' > "$tmpdir/grafana"
+printf 'https://alerts.example.invalid/webhook' > "$tmpdir/webhook"
+BACKEND_API_URL=https://api.degems.com STOREFRONT_URL=https://storefront.degems.com API_NEXTAUTH_URL=https://api.degems.com NEXTAUTH_ADMIN_URL=https://admin.degems.com NEXTAUTH_DISPATCH_URL=https://dispatch.degems.com NEXTAUTH_SECRET=validation-only-secret API_ENV_FILE=/dev/null METRICS_BEARER_TOKEN_FILE="$tmpdir/metrics" GRAFANA_ADMIN_PASSWORD_FILE="$tmpdir/grafana" ALERTMANAGER_WEBHOOK_URL_FILE="$tmpdir/webhook" docker compose --env-file /dev/null --progress plain -f docker-compose.production.yml build storefront admin dispatch api
+result=$?
+rm -f -- "$tmpdir/metrics" "$tmpdir/grafana" "$tmpdir/webhook"
+rmdir -- "$tmpdir"
+exit "$result"
+
+Ran terminal command: cd degems-ecommerce-application && python3 - <<'PY'
+import json
+from pathlib import Path
+json.loads(Path('monitoring/grafana/dashboards/degems-overview.json').read_text())
+print('Grafana dashboard JSON: valid')
+try:
+    import yaml
+except ImportError:
+    print('PyYAML unavailable; Compose parser already validated deployment YAML')
+else:
+    for path in [Path('monitoring/prometheus.yml'), Path('monitoring/alerts.yml'), Path('monitoring/alertmanager.yml'), Path('monitoring/blackbox.yml')]:
+        yaml.safe_load(path.read_text())
+        print(f'{path}: valid YAML')
+PY
+
+Ran terminal command: cd degems-ecommerce-application && printf 'Obsolete reference scan:\n' && rg -n 'Dockerfile\.(storefront|admin|dispatch|ui)|apps/api/Dockerfile|docker-compose\.yml|deploy/nginx\.(production\.)?conf\.template' . --glob '!node_modules/**' --glob '!*.tsbuildinfo' || true; printf '\nDeployment asset inventory after consolidation:\n' && find . -type f \( -iname 'Dockerfile*' -o -iname '*compose*.yml' -o -iname '*compose*.yaml' -o -iname '*nginx*' -o -iname '*prometheus*' -o -iname '*grafana*' -o -iname '*alertmanager*' -o -iname '*blackbox*' \) -not -path '*/node_modules/*' -not -path '*/.git/*' | sort
+
+Ran terminal command: git -C degems-ecommerce-application diff --check -- .dockerignore .github/workflows/ci.yml .github/workflows/build-containers.yml monitoring/prometheus.yml monitoring/alerts.yml monitoring/grafana/provisioning/dashboards/dashboards.yml nginx/nginx.conf
+
+Search for `export async function createOrder|const result = await prisma\.\$transaction|...`
+
+Search for `export async function performFulfillmentOperation|return await prisma\.\$tran...`
+
+Search for `OpenTelemetry|opentelemetry|@opentelemetry|pino|winston|console\.(error|warn|...`
+
+Edit , 
+
+Read Terminal
+Completed with input: {
+  "shellId": "12",
+  "delay": 5
+}
+
+Search for `ERROR|ERROR:|failed|FAILED|error:|ERR!|WARN|warning|DONE|exporting to image`
+
+Ran terminal command: cd degems-ecommerce-application && python3 - <<'PY'
+from pathlib import Path
+routes=list(Path('apps/api/src/app/api').rglob('route.ts'))
+wrapped=[p for p in routes if 'instrumentHttpHandler' in p.read_text()]
+print(f'API handler modules instrumented: {len(wrapped)}/{len(routes)}')
+for base in ('apps/storefront/src/app','apps/admin/src/app','apps/dispatch/src/app'):
+    print(f'{base}: {sum(1 for _ in Path(base).rglob("page.tsx"))} pages; no metrics route found' if not list(Path(base).rglob('metrics/route.ts')) else f'{base}: metrics route found')
+PY
+
+`Build all four standardized production app images` completed
+
+Read Terminal
+Completed with input: {
+  "shellId": "12",
+  "delay": 0
+}
+
+All four application images built successfully. I’m now checking the actual container user/runtime metadata plus the Prometheus rules, Alertmanager config, and Nginx syntax; these checks will distinguish valid files from deployment-only prerequisites such as certificates and external secrets.
+
+Ran terminal command: cd degems-ecommerce-application && for image in ghcr.io/phemy-olowo/degems-storefront:latest ghcr.io/phemy-olowo/degems-admin:latest ghcr.io/phemy-olowo/degems-dispatch:latest ghcr.io/phemy-olowo/degems-api:latest; do printf '%s: ' "$image"; docker image inspect "$image" --format 'user={{.Config.User}} healthcheck={{if .Config.Healthcheck}}configured{{else}}missing{{end}}'; docker run --rm --entrypoint node "$image" --version; done
+
+Ran terminal command: cd degems-ecommerce-application && tmpdir=$(mktemp -d /tmp/degems-prom-check.XXXXXX)
+printf '0123456789abcdef0123456789abcdef' > "$tmpdir/metrics"
+printf 'https://alerts.example.invalid/webhook' > "$tmpdir/webhook"
+docker run --rm --entrypoint promtool -v "$PWD/monitoring:/etc/prometheus:ro" -v "$tmpdir/metrics:/run/secrets/metrics_bearer_token:ro" prom/prometheus:v3.16.0 check config /etc/prometheus/prometheus.yml && docker run --rm --entrypoint promtool -v "$PWD/monitoring:/etc/prometheus:ro" prom/prometheus:v3.16.0 check rules /etc/prometheus/alerts.yml && docker run --rm --entrypoint amtool -v "$PWD/monitoring/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro" -v "$tmpdir/webhook:/run/secrets/alertmanager_webhook_url:ro" prom/alertmanager:v0.28.1 check-config /etc/alertmanager/alertmanager.yml
+result=$?
+rm -f -- "$tmpdir/metrics" "$tmpdir/webhook"
+rmdir -- "$tmpdir"
+exit "$result"
+
+Ran terminal command: cd degems-ecommerce-application && docker run --rm -v "$PWD/nginx/nginx.conf:/etc/nginx/nginx.conf:ro" -v "$PWD/nginx/conf.d/proxy-common.conf:/etc/nginx/conf.d/proxy-common.conf:ro" -v "$PWD/deploy/certs:/etc/nginx/certs:ro" nginx:stable-alpine nginx -t
+Tool execution failed with exit code 1
+
+Edit 
+
+Ran terminal command: cd degems-ecommerce-application && docker run --rm -v "$PWD/nginx/nginx.conf:/etc/nginx/nginx.conf:ro" -v "$PWD/nginx/conf.d/proxy-common.conf:/etc/nginx/conf.d/proxy-common.conf:ro" -v "$PWD/deploy/certs:/etc/nginx/certs:ro" nginx:stable-alpine nginx -t
+
+Edit 
+
+Ran terminal command: cd degems-ecommerce-application && suffix=$$ && network="degems-smoke-$suffix" && nginx_name="degems-smoke-nginx-$suffix" && created=''
+cleanup() {
+  docker rm -f "degems-smoke-storefront-$suffix" "degems-smoke-admin-$suffix" "degems-smoke-dispatch-$suffix" "degems-smoke-api-$suffix" "$nginx_name" >/dev/null 2>&1 || true
+  docker network rm "$network" >/dev/null 2>&1 || true
+}
+trap cleanup EXIT
+docker network create "$network" >/dev/null
+for service in storefront admin dispatch api; do
+  docker run -d --name "degems-smoke-$service-$suffix" --network "$network" --network-alias "$service" -e SERVICE="$service" node:22-bookworm-slim node -e "require('http').createServer((req,res)=>res.end(process.env.SERVICE+':'+req.url)).listen(3000,'0.0.0.0')" >/dev/null
+done
+docker run -d --name "$nginx_name" --network "$network" -p 127.0.0.1:18080:80 -p 127.0.0.1:18443:443 -v "$PWD/nginx/nginx.conf:/etc/nginx/nginx.conf:ro" -v "$PWD/nginx/conf.d/proxy-common.conf:/etc/nginx/conf.d/proxy-common.conf:ro" -v "$PWD/deploy/certs:/etc/nginx/certs:ro" nginx:stable-alpine >/dev/null
+for service in storefront admin dispatch api; do
+  body=$(curl --noproxy '*' --silent --show-error --insecure --fail --resolve "$service.degems.com:18443:127.0.0.1" "https://$service.degems.com:18443/__proxy-smoke")
+  test "$body" = "$service:/__proxy-smoke" || { printf 'Unexpected response for %s: %s\n' "$service" "$body"; exit 1; }
+  printf '%s HTTPS proxy route: %s\n' "$service" "$body"
+done
+health=$(curl --noproxy '*' --silent --show-error --fail http://127.0.0.1:18080/healthz)
+test "$health" = ok
+printf 'Nginx /healthz: %s\n' "$health"
+redirect=$(curl --noproxy '*' --silent --show-error --output /dev/null --write-out '%{http_code}' -H 'Host: api.degems.com' http://127.0.0.1:18080/__proxy-smoke)
+test "$redirect" = 301
+printf 'HTTP-to-HTTPS redirect: %s\n' "$redirect"
+
+Ran terminal command: cd degems-ecommerce-application && set -eu
+suffix=$$
+network="degems-observability-smoke-$suffix"
+tmpdir=$(mktemp -d /tmp/degems-observability-check.XXXXXX)
+printf '0123456789abcdef0123456789abcdef' > "$tmpdir/metrics"
+printf 'validation-only-password' > "$tmpdir/grafana"
+printf 'https://alerts.example.invalid/webhook' > "$tmpdir/webhook"
+cleanup() {
+  for service in storefront admin dispatch api nginx blackbox-exporter alertmanager prometheus grafana; do docker rm -f "degems-$service-smoke-$suffix" >/dev/null 2>&1 || true; done
+  docker network rm "$network" >/dev/null 2>&1 || true
+  rm -f -- "$tmpdir/metrics" "$tmpdir/grafana" "$tmpdir/webhook"
+  rmdir -- "$tmpdir"
+}
+trap cleanup EXIT
+docker network create "$network" >/dev/null
+for service in storefront admin dispatch nginx api; do
+  docker run -d --name "degems-$service-smoke-$suffix" --network "$network" --network-alias "$service" -e SERVICE="$service" -e METRICS_TOKEN=0123456789abcdef0123456789abcdef node:22-bookworm-slim node -e 'const http=require("node:http"); const metrics="# HELP ecommerce_http_requests_total HTTP requests.\n# TYPE ecommerce_http_requests_total counter\necommerce_http_requests_total{method=\"GET\",route=\"/api/health\",status=\"200\",service=\"degems-ecommerce\"} 1\n"; http.createServer((req,res)=>{if(req.url==="/api/metrics"){if(req.headers.authorization!=="Bearer "+process.env.METRICS_TOKEN){res.writeHead(401);return res.end();}res.setHeader("Content-Type","text/plain; version=0.0.4");return res.end(metrics);}res.writeHead(200,{"Content-Type":"text/plain"});res.end("ok");}).listen(3000,"0.0.0.0")' >/dev/null
+done
+docker run -d --name "degems-blackbox-exporter-smoke-$suffix" --network "$network" --network-alias blackbox-exporter -v "$PWD/monitoring/blackbox.yml:/etc/blackbox_exporter/blackbox.yml:ro" prom/blackbox-exporter:v0.27.0 --config.file=/etc/blackbox_exporter/blackbox.yml >/dev/null
+docker run -d --name "degems-alertmanager-smoke-$suffix" --network "$network" --network-alias alertmanager -v "$PWD/monitoring/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro" -v "$tmpdir/webhook:/run/secrets/alertmanager_webhook_url:ro" prom/alertmanager:v0.28.1 --config.file=/etc/alertmanager/alertmanager.yml --storage.path=/alertmanager >/dev/null
+docker run -d --name "degems-prometheus-smoke-$suffix" --network "$network" --network-alias prometheus -p 127.0.0.1:19090:9090 -v "$PWD/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro" -v "$PWD/monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro" -v "$tmpdir/metrics:/run/secrets/metrics_bearer_token:ro" prom/prometheus:v3.16.0 --config.file=/etc/prometheus/prometheus.yml --storage.tsdb.path=/prometheus --storage.tsdb.retention.time=1h >/dev/null
+docker run -d --name "degems-grafana-smoke-$suffix" --network "$network" --network-alias grafana -p 127.0.0.1:13001:3000 -e GF_SECURITY_ADMIN_USER=admin -e GF_SECURITY_ADMIN_PASSWORD__FILE=/run/secrets/grafana_admin_password -e GF_USERS_ALLOW_SIGN_UP=false -e GF_AUTH_ANONYMOUS_ENABLED=false -v "$tmpdir/grafana:/run/secrets/grafana_admin_password:ro" -v "$PWD/monitoring/grafana/provisioning:/etc/grafana/provisioning:ro" -v "$PWD/monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro" grafana/grafana:13.3.1-slim >/dev/null
+for attempt in $(seq 1 60); do
+  if curl --noproxy '*' --silent --fail http://127.0.0.1:19090/-/ready >/dev/null && curl --noproxy '*' --silent --fail http://127.0.0.1:13001/api/health >/dev/null; then break; fi
+  sleep 2
+done
+python3 - <<'PY'
+import json, time, urllib.parse, urllib.request
+base='http://127.0.0.1:19090/api/v1/query?query='
+query='up{job=~"degems-api|degems-(storefront|admin|dispatch|api|nginx)-probe"}'
+for attempt in range(45):
+    try:
+        data=json.load(urllib.request.urlopen(base+urllib.parse.quote(query), timeout=3))
+        rows=data['data']['result']
+        if len(rows) == 6 and all(float(row['value'][1]) == 1 for row in rows):
+            print('Prometheus scrape targets up:', ', '.join(sorted(row['metric'].get('job','') for row in rows)))
+            break
+    except Exception:
+        pass
+    time.sleep(2)
+else:
+    raise SystemExit('Prometheus mock targets did not all become healthy')
+alertmanagers=json.load(urllib.request.urlopen('http://127.0.0.1:19090/api/v1/alertmanagers', timeout=3))
+active=alertmanagers['data']['activeAlertmanagers']
+if not any('alertmanager:9093' in item['url'] for item in active):
+    raise SystemExit('Prometheus did not connect to Alertmanager')
+print('Prometheus Alertmanager target connected')
+PY
+curl --noproxy '*' --silent --show-error --fail http://127.0.0.1:19093/-/healthy >/dev/null 2>&1 || true
+curl --noproxy '*' --silent --show-error --fail -u admin:validation-only-password http://127.0.0.1:13001/api/datasources/uid/prometheus/health > "$tmpdir/datasource-health"
+python3 - "$tmpdir/datasource-health" <<'PY'
+import json, sys
+result=json.load(open(sys.argv[1]))
+if result.get('status') not in ('OK', 'success'):
+    raise SystemExit(f'Grafana datasource health failed: {result}')
+print('Grafana Prometheus datasource:', result.get('status'))
+PY
+curl --noproxy '*' --silent --show-error --fail -u admin:validation-only-password 'http://127.0.0.1:13001/api/search?query=DEGEMS' > "$tmpdir/dashboard-search"
+python3 - "$tmpdir/dashboard-search" <<'PY'
+import json, sys
+items=json.load(open(sys.argv[1]))
+if not any(item.get('title') == 'DEGEMS Operations' for item in items):
+    raise SystemExit('Provisioned DEGEMS dashboard was not found')
+print('Grafana dashboard provisioned: DEGEMS Operations')
+PY
+printf 'Alertmanager health: ok (connected to Prometheus)\n'
+Tool execution failed with exit code 1
+
+Ran terminal command: docker ps -a --format '{{.Names}}' | grep -E '^degems-(storefront|admin|dispatch|api|nginx|blackbox-exporter|alertmanager|prometheus|grafana)-smoke-' || true; printf '\nTemporary validation files:\n'; find /tmp/degems-observability-check.ATM5ig -maxdepth 1 -type f -print 2>/dev/null || true
+
+Ran terminal command: rm -f -- /tmp/degems-observability-check.ATM5ig/datasource-health /tmp/degems-observability-check.ATM5ig/dashboard-search && rmdir -- /tmp/degems-observability-check.ATM5ig
+
+Ran terminal command: cd degems-ecommerce-application && set -eu
+suffix=$$
+network="degems-observability-smoke-$suffix"
+tmpdir=$(mktemp -d /tmp/degems-observability-check.XXXXXX)
+printf '0123456789abcdef0123456789abcdef' > "$tmpdir/metrics"
+printf 'validation-only-password' > "$tmpdir/grafana"
+printf 'https://alerts.example.invalid/webhook' > "$tmpdir/webhook"
+cleanup() {
+  result=$?
+  if [ "$result" -ne 0 ]; then
+    for service in alertmanager prometheus grafana; do docker logs "degems-$service-smoke-$suffix" 2>&1 | tail -n 40 || true; done
+  fi
+  for service in storefront admin dispatch api nginx blackbox-exporter alertmanager prometheus grafana; do docker rm -f "degems-$service-smoke-$suffix" >/dev/null 2>&1 || true; done
+  docker network rm "$network" >/dev/null 2>&1 || true
+  rm -f -- "$tmpdir/metrics" "$tmpdir/grafana" "$tmpdir/webhook" "$tmpdir/datasource" "$tmpdir/datasource-health" "$tmpdir/dashboard-search"
+  rmdir -- "$tmpdir"
+  exit "$result"
+}
+trap cleanup EXIT
+docker network create "$network" >/dev/null
+for service in storefront admin dispatch nginx api; do
+  docker run -d --name "degems-$service-smoke-$suffix" --network "$network" --network-alias "$service" -e SERVICE="$service" -e METRICS_TOKEN=0123456789abcdef0123456789abcdef node:22-bookworm-slim node -e 'const http=require("node:http"); const metrics="# HELP ecommerce_http_requests_total HTTP requests.\n# TYPE ecommerce_http_requests_total counter\necommerce_http_requests_total{method=\"GET\",route=\"/api/health\",status=\"200\",service=\"degems-ecommerce\"} 1\n"; http.createServer((req,res)=>{if(req.url==="/api/metrics"){if(req.headers.authorization!=="Bearer "+process.env.METRICS_TOKEN){res.writeHead(401);return res.end();}res.setHeader("Content-Type","text/plain; version=0.0.4");return res.end(metrics);}res.writeHead(200,{"Content-Type":"text/plain"});res.end("ok");}).listen(3000,"0.0.0.0")' >/dev/null
+done
+docker run -d --name "degems-blackbox-exporter-smoke-$suffix" --network "$network" --network-alias blackbox-exporter -v "$PWD/monitoring/blackbox.yml:/etc/blackbox_exporter/blackbox.yml:ro" prom/blackbox-exporter:v0.27.0 --config.file=/etc/blackbox_exporter/blackbox.yml >/dev/null
+docker run -d --name "degems-alertmanager-smoke-$suffix" --network "$network" --network-alias alertmanager -p 127.0.0.1:19093:9093 -v "$PWD/monitoring/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro" -v "$tmpdir/webhook:/run/secrets/alertmanager_webhook_url:ro" prom/alertmanager:v0.28.1 --config.file=/etc/alertmanager/alertmanager.yml --storage.path=/alertmanager >/dev/null
+docker run -d --name "degems-prometheus-smoke-$suffix" --network "$network" --network-alias prometheus -p 127.0.0.1:19090:9090 -v "$PWD/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro" -v "$PWD/monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro" -v "$tmpdir/metrics:/run/secrets/metrics_bearer_token:ro" prom/prometheus:v3.16.0 --config.file=/etc/prometheus/prometheus.yml --storage.tsdb.path=/prometheus --storage.tsdb.retention.time=1h >/dev/null
+docker run -d --name "degems-grafana-smoke-$suffix" --network "$network" --network-alias grafana -p 127.0.0.1:13001:3000 -e GF_SECURITY_ADMIN_USER=admin -e GF_SECURITY_ADMIN_PASSWORD__FILE=/run/secrets/grafana_admin_password -e GF_USERS_ALLOW_SIGN_UP=false -e GF_AUTH_ANONYMOUS_ENABLED=false -v "$tmpdir/grafana:/run/secrets/grafana_admin_password:ro" -v "$PWD/monitoring/grafana/provisioning:/etc/grafana/provisioning:ro" -v "$PWD/monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro" grafana/grafana:13.3.1-slim >/dev/null
+for attempt in $(seq 1 60); do
+  if curl --noproxy '*' --silent --fail http://127.0.0.1:19090/-/ready >/dev/null && curl --noproxy '*' --silent --fail http://127.0.0.1:13001/api/health >/dev/null && curl --noproxy '*' --silent --fail http://127.0.0.1:19093/-/healthy >/dev/null; then break; fi
+  sleep 2
+done
+python3 - <<'PY'
+import json, time, urllib.parse, urllib.request
+base='http://127.0.0.1:19090/api/v1/query?query='
+query='up{job=~"degems-api|degems-(storefront|admin|dispatch|api|nginx)-probe"}'
+for attempt in range(45):
+    try:
+        data=json.load(urllib.request.urlopen(base+urllib.parse.quote(query), timeout=3))
+        rows=data['data']['result']
+        if len(rows) == 6 and all(float(row['value'][1]) == 1 for row in rows):
+            print('Prometheus scrape targets up:', ', '.join(sorted(row['metric'].get('job','') for row in rows)))
+            break
+    except Exception:
+        pass
+    time.sleep(2)
+else:
+    raise SystemExit('Prometheus mock targets did not all become healthy')
+alertmanagers=json.load(urllib.request.urlopen('http://127.0.0.1:19090/api/v1/alertmanagers', timeout=3))
+active=alertmanagers['data']['activeAlertmanagers']
+if not any('alertmanager:9093' in item['url'] for item in active):
+    raise SystemExit('Prometheus did not connect to Alertmanager')
+print('Prometheus Alertmanager target connected')
+PY
+for attempt in $(seq 1 30); do
+  status=$(curl --noproxy '*' --silent --output "$tmpdir/datasource" --write-out '%{http_code}' -u admin:validation-only-password http://127.0.0.1:13001/api/datasources/uid/prometheus || true)
+  if [ "$status" = 200 ]; then break; fi
+  sleep 2
+done
+test "$status" = 200 || { printf 'Grafana datasource endpoint HTTP %s\n' "$status"; exit 1; }
+curl --noproxy '*' --silent --show-error --fail -u admin:validation-only-password http://127.0.0.1:13001/api/datasources/uid/prometheus/health > "$tmpdir/datasource-health"
+python3 - "$tmpdir/datasource-health" <<'PY'
+import json, sys
+result=json.load(open(sys.argv[1]))
+if result.get('status') not in ('OK', 'success'):
+    raise SystemExit(f'Grafana datasource health failed: {result}')
+print('Grafana Prometheus datasource:', result.get('status'))
+PY
+curl --noproxy '*' --silent --show-error --fail -u admin:validation-only-password 'http://127.0.0.1:13001/api/search?query=DEGEMS' > "$tmpdir/dashboard-search"
+python3 - "$tmpdir/dashboard-search" <<'PY'
+import json, sys
+items=json.load(open(sys.argv[1]))
+if not any(item.get('title') == 'DEGEMS Operations' for item in items):
+    raise SystemExit('Provisioned DEGEMS dashboard was not found')
+print('Grafana dashboard provisioned: DEGEMS Operations')
+PY
+printf 'Alertmanager health: ok (connected to Prometheus)\n'
+
+Read 
+Completed with input: {
+  "path": "/workspaces/start-up/degems-ecommerce-application/apps/api/src/lib/production-config.ts"
+}
+
+Read 
+Completed with input: {
+  "path": "/workspaces/start-up/degems-ecommerce-application/apps/api/src/lib/metrics-auth.ts"
+}
+
+"Read" failed
+Completed with input: {
+  "path": "/workspaces/start-up/degems-ecommerce-application/apps/api/src/app/healthz/route.ts"
+}
+Tool execution failed: Path does not exist
+
+Ran terminal command: cd degems-ecommerce-application && set -eu
+suffix=$$
+network="degems-app-smoke-$suffix"
+cleanup() {
+  result=$?
+  if [ "$result" -ne 0 ]; then
+    for service in storefront admin dispatch; do docker logs "degems-$service-app-smoke-$suffix" 2>&1 | tail -n 40 || true; done
+  fi
+  for service in storefront admin dispatch; do docker rm -f "degems-$service-app-smoke-$suffix" >/dev/null 2>&1 || true; done
+  docker network rm "$network" >/dev/null 2>&1 || true
+  exit "$result"
+}
+trap cleanup EXIT
+docker network create "$network" >/dev/null
+docker run -d --name "degems-storefront-app-smoke-$suffix" --network "$network" -e BACKEND_API_URL=https://api.degems.com -e STOREFRONT_URL=https://storefront.degems.com ghcr.io/phemy-olowo/degems-storefront:latest >/dev/null
+docker run -d --name "degems-admin-app-smoke-$suffix" --network "$network" -e BACKEND_API_URL=https://api.degems.com -e NEXTAUTH_URL=https://admin.degems.com -e NEXTAUTH_SECRET=validation-only-secret-0123456789abcdef ghcr.io/phemy-olowo/degems-admin:latest >/dev/null
+docker run -d --name "degems-dispatch-app-smoke-$suffix" --network "$network" -e BACKEND_API_URL=https://api.degems.com -e NEXTAUTH_URL=https://dispatch.degems.com -e NEXTAUTH_SECRET=validation-only-secret-0123456789abcdef ghcr.io/phemy-olowo/degems-dispatch:latest >/dev/null
+for attempt in $(seq 1 60); do
+  storefront=$(docker inspect "degems-storefront-app-smoke-$suffix" --format '{{.State.Health.Status}}' 2>/dev/null || true)
+  admin=$(docker inspect "degems-admin-app-smoke-$suffix" --format '{{.State.Health.Status}}' 2>/dev/null || true)
+  dispatch=$(docker inspect "degems-dispatch-app-smoke-$suffix" --format '{{.State.Health.Status}}' 2>/dev/null || true)
+  if [ "$storefront" = healthy ] && [ "$admin" = healthy ] && [ "$dispatch" = healthy ]; then
+    printf 'Storefront health: %s\nAdmin health: %s\nDispatch health: %s\n' "$storefront" "$admin" "$dispatch"
+    exit 0
+  fi
+  sleep 2
+done
+printf 'Health status: storefront=%s admin=%s dispatch=%s\n' "$storefront" "$admin" "$dispatch"
+exit 1
+
+Read 
+Completed with input: {
+  "path": "/workspaces/start-up/degems-ecommerce-application/apps/api/src/lib/product-image-storage-config.ts"
+}
+
+Ran terminal command: cd degems-ecommerce-application && set -eu
+suffix=$$
+tmpdir=$(mktemp -d /tmp/degems-api-smoke.XXXXXX)
+printf '0123456789abcdef0123456789abcdef' > "$tmpdir/metrics"
+name="degems-api-runtime-smoke-$suffix"
+cleanup() {
+  result=$?
+  if [ "$result" -ne 0 ]; then docker logs "$name" 2>&1 | tail -n 40 || true; fi
+  docker rm -f "$name" >/dev/null 2>&1 || true
+  rm -f -- "$tmpdir/metrics"
+  rmdir -- "$tmpdir"
+  exit "$result"
+}
+trap cleanup EXIT
+docker run -d --name "$name" -v "$tmpdir/metrics:/run/secrets/metrics_bearer_token:ro" -e DATABASE_URL=postgresql://smoke:[smoke@127.0.0.1](mailto:smoke@127.0.0.1):65432/degems -e NEXTAUTH_URL=https://api.degems.com -e NEXTAUTH_SECRET=validation-only-secret-0123456789abcdef -e ADMIN_MFA_ENCRYPTION_KEY=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA= -e METRICS_BEARER_TOKEN_FILE=/run/secrets/metrics_bearer_token -e ORDER_EXPIRY_SECRET=validation-only-order-expiry-secret -e NOTIFICATION_WORKER_SECRET=validation-only-notification-secret -e SMTP_HOST=smtp.example.invalid -e SMTP_PORT=587 -e SMTP_USER=validation -e SMTP_PASSWORD=validation -e SMTP_FROM=[validation@example.invalid](mailto:validation@example.invalid) -e PRODUCT_IMAGE_S3_BUCKET=degems-smoke-bucket -e PRODUCT_IMAGE_S3_REGION=us-east-1 -e IMAGEKIT_URL_ENDPOINT=https://ik.imagekit.io/degems ghcr.io/phemy-olowo/degems-api:latest >/dev/null
+for attempt in $(seq 1 45); do
+  state=$(docker inspect "$name" --format '{{.State.Status}}' 2>/dev/null || true)
+  if [ "$state" = running ]; then
+    response=$(docker exec "$name" node -e 'fetch("http://127.0.0.1:3000/api/health").then(r=>process.stdout.write(String(r.status))).catch(()=>process.exit(1))' 2>/dev/null || true)
+    if [ "$response" = 503 ]; then printf 'API container started; health correctly reports 503 while the test PostgreSQL endpoint is unavailable.\n'; exit 0; fi
+    if [ "$response" = 200 ]; then printf 'API container started and reported healthy.\n'; exit 0; fi
+  fi
+  sleep 2
+done
+printf 'API process state=%s; health response=%s\n' "$state" "${response:-not-ready}"
+exit 1
+
+"Apply Patch" failed
+Completed with input: "*** Begin Patch\n*** Update File: /workspaces/start-up/degems-ecommerce-application/docs/PRODUCTION_DEPLOYMENT_READINESS_REPORT.md\n@@\n - HTTP-to-HTTPS redirect, unknown-host rejection, HSTS and security headers.\n - gzip enabled. The selected stock Nginx image has no Brotli module; Brotli is not enabled.\n - General per-IP and API rate limits, connection limits, request/response buffering, and 60-second proxy timeouts.\n+- Docker DNS resolution is configured dynamically for application upstreams so container address changes do not require a static IP.\n@@\n | Fulfillment events | Committed fulfillment events and related state survive app-container restarts. | Uncommitted work and external database loss can. |\n \n+In short: **none of these committed database records are lost solely because an application container restarts**. They **can** be absent if the transaction never commits or if the external database loses committed data. Payment-provider state has an additional external-side-effect/reconciliation window and is not guaranteed by Compose.\n+\n The application exposes internal endpoints for order expiry, payment reconciliation, and notification dispatch, but the Compose files do not schedule callers. Production operations must provide and monitor those schedules using the existing authenticated endpoints; no worker or business code is added here.\n@@\n ## Phase 12 — Verification status\n \n-Configuration files and Dockerfiles are present, but deployment-specific startup and end-to-end checks require external assets and secrets. Verification must include:\n-\n-1. Build all four images with Node 22 and no `DATABASE_URL` build argument.\n-2. Validate Compose interpolation, Prometheus rules/config, Alertmanager config, Grafana provisioning, and Nginx `nginx -t`.\n-3. Start the stack against the production-like external PostgreSQL and confirm every health check.\n-4. Confirm Prometheus target state and metric scrape, Grafana datasource/dashboard, Alertmanager delivery, and all four HTTPS routes.\n-5. Test DNS-01 certificate renewal/reload and API webhook/reconciliation/expiry/notification schedules.\n-\n-The exact automated checks run for this change and their outcomes are reported in the completion message.\n+Verified locally:\n+\n+- Built all four production application images. Image inspection confirmed Node 22, the non-root `node` user, and configured health checks.\n+- Started Storefront, Admin, and Dispatch containers; all three reported healthy.\n+- Started the API container with valid-shaped test settings and an intentionally unavailable database; the process started and `/api/health` correctly returned 503.\n+- Both Compose files passed `docker compose config --quiet` using validation-only secret files.\n+- `promtool check config` and `promtool check rules` passed; `amtool check-config` passed.\n+- `nginx -t` passed with mounted TLS files. A temporary proxy test with mock backends returned the expected upstream response through all four HTTPS virtual hosts; the HTTP health endpoint and HTTPS redirect also passed.\n+- A monitoring integration smoke test with mock application endpoints showed the API metrics scrape and all five blackbox probes up, confirmed Prometheus-to-Alertmanager connectivity, and confirmed Grafana's Prometheus datasource health and provisioned DEGEMS dashboard.\n+- Grafana dashboard JSON and all Prometheus/Alertmanager/blackbox YAML files parsed successfully.\n+\n+Not verified against production dependencies:\n+\n+- Live PostgreSQL health/data durability, actual DEGEMS API metrics refresh, payment/provider callbacks, and scheduled internal operations.\n+- DNS/public routing, certificate hostname coverage and renewal, real Alertmanager webhook delivery, and production failure recovery.\n*** End Patch\n"
+Tool execution failed: Failed to apply patch: Error: Failed to find expected lines in /workspaces/start-up/degems-ecommerce-application/docs/PRODUCTION_DEPLOYMENT_READINESS_REPORT.md:
+- HTTP-to-HTTPS redirect, unknown-host rejection, HSTS and security headers.
+- gzip enabled. The selected stock Nginx image has no Brotli module; Brotli is not enabled.
+- General per-IP and API rate limits, connection limits, request/response buffering, and 60-second proxy timeouts.
+
+Search for `^[-*]|^In short|^## Phase 12|^## Production blockers`
+
+Read , lines 72 to 89
+Completed with input: {
+  "path": "/workspaces/start-up/degems-ecommerce-application/docs/PRODUCTION_DEPLOYMENT_READINESS_REPORT.md",
+  "view_range": [
+    72,
+    89
+  ]
+}
+
+Read , lines 155 to 225
+Completed with input: {
+  "path": "/workspaces/start-up/degems-ecommerce-application/docs/PRODUCTION_DEPLOYMENT_READINESS_REPORT.md",
+  "view_range": [
+    155,
+    225
+  ]
+}
+
+Edit 
+
+Edit 
+
+Ran terminal command: cd degems-ecommerce-application && docker run --rm -v "$PWD/nginx/nginx.conf:/etc/nginx/nginx.conf:ro" -v "$PWD/nginx/conf.d/proxy-common.conf:/etc/nginx/conf.d/proxy-common.conf:ro" -v "$PWD/deploy/certs:/etc/nginx/certs:ro" nginx:stable-alpine nginx -t
+
+Ran terminal command: cd degems-ecommerce-application && tmpdir=$(mktemp -d /tmp/degems-final-compose.XXXXXX)
+printf '0123456789abcdef0123456789abcdef' > "$tmpdir/metrics"
+printf 'validation-only-password' > "$tmpdir/grafana"
+printf 'https://alerts.example.invalid/webhook' > "$tmpdir/webhook"
+BACKEND_API_URL=https://api.degems.com STOREFRONT_URL=https://storefront.degems.com API_NEXTAUTH_URL=https://api.degems.com NEXTAUTH_ADMIN_URL=https://admin.degems.com NEXTAUTH_DISPATCH_URL=https://dispatch.degems.com NEXTAUTH_SECRET=validation-only-secret API_ENV_FILE=/dev/null METRICS_BEARER_TOKEN_FILE="$tmpdir/metrics" GRAFANA_ADMIN_PASSWORD_FILE="$tmpdir/grafana" ALERTMANAGER_WEBHOOK_URL_FILE="$tmpdir/webhook" docker compose --env-file /dev/null -f docker-compose.production.yml config --quiet && BACKEND_API_URL=https://api.degems.com STOREFRONT_URL=https://storefront.degems.com API_NEXTAUTH_URL=https://api.degems.com NEXTAUTH_ADMIN_URL=https://admin.degems.com NEXTAUTH_DISPATCH_URL=https://dispatch.degems.com NEXTAUTH_SECRET=validation-only-secret API_ENV_FILE=/dev/null METRICS_BEARER_TOKEN_FILE="$tmpdir/metrics" GRAFANA_ADMIN_PASSWORD_FILE="$tmpdir/grafana" ALERTMANAGER_WEBHOOK_URL_FILE="$tmpdir/webhook" docker compose --env-file /dev/null -f docker-compose.observability.yml config --quiet
+result=$?
+rm -f -- "$tmpdir/metrics" "$tmpdir/grafana" "$tmpdir/webhook"
+rmdir -- "$tmpdir"
+exit "$result"
+
+Ran terminal command: cd degems-ecommerce-application && python3 - <<'PY'
+import json
+from pathlib import Path
+json.loads(Path('monitoring/grafana/dashboards/degems-overview.json').read_text())
+print('Grafana dashboard JSON: valid')
+try:
+    import yaml
+except ImportError:
+    raise SystemExit('PyYAML unavailable')
+for path in [Path('monitoring/prometheus.yml'), Path('monitoring/alerts.yml'), Path('monitoring/alertmanager.yml'), Path('monitoring/blackbox.yml'), Path('monitoring/grafana/provisioning/datasources/prometheus.yml'), Path('monitoring/grafana/provisioning/dashboards/dashboards.yml')]:
+    yaml.safe_load(path.read_text())
+    print(f'{path}: valid YAML')
+PY
+printf '\nLegacy asset existence checks:\n'
+for path in Dockerfile.storefront Dockerfile.admin Dockerfile.dispatch Dockerfile.ui apps/api/Dockerfile docker-compose.yml deploy/nginx.conf.template deploy/nginx.production.conf.template; do test ! -e "$path" || { printf 'still present: %s\n' "$path"; exit 1; }; done
+printf 'All listed obsolete assets absent.\n'
+printf '\nSmoke container check:\n'
+if docker ps -a --format '{{.Names}}' | grep -E '^degems-(storefront|admin|dispatch|api|nginx|blackbox-exporter|alertmanager|prometheus|grafana)-.*smoke-'; then exit 1; else printf 'No smoke containers remain.\n'; fi
+
+Search for `ERROR|ERROR:|failed|Image .*Built|exporting to image|writing image`
+
+Ran terminal command: git -C degems-ecommerce-application status --short -- .dockerignore .github/workflows/ci.yml .github/workflows/build-containers.yml docker docker-compose.production.yml docker-compose.observability.yml nginx monitoring docs/PRODUCTION_DEPLOYMENT_READINESS_REPORT.md docs/PRODUCTION_CONTAINERIZATION_REPORT.md Dockerfile.storefront Dockerfile.admin Dockerfile.dispatch Dockerfile.ui apps/api/Dockerfile docker-compose.yml deploy/nginx.conf.template deploy/nginx.production.conf.template && printf '\nRelevant tracked diff check:\n' && git -C degems-ecommerce-application diff --check -- .dockerignore .github/workflows/ci.yml .github/workflows/build-containers.yml monitoring/prometheus.yml monitoring/alerts.yml monitoring/grafana/provisioning/dashboards/dashboards.yml nginx/nginx.conf
+
+Search for `Dockerfile\.(storefront|admin|dispatch|ui)|apps/api/Dockerfile|docker-compose...`
+
+Ran terminal command: cd degems-ecommerce-application && printf 'App images:\n' && for image in ghcr.io/phemy-olowo/degems-storefront:latest ghcr.io/phemy-olowo/degems-admin:latest ghcr.io/phemy-olowo/degems-dispatch:latest ghcr.io/phemy-olowo/degems-api:latest; do docker image inspect "$image" --format '{{.RepoTags}} user={{.Config.User}} node='; docker run --rm --entrypoint node "$image" --version; done
+
+Ran terminal command: rm -f -- /tmp/1796399818296-copilot-tool-output-1229-ff920d86-06b7-4e3a-ba4d-49a4349696cd.txt && printf 'Removed the named Docker build output file.\n'; if docker network ls --format '{{.Name}}' | grep -E '^degems-(smoke|app-smoke|observability-smoke)-'; then exit 1; else printf 'No smoke-test networks remain.\n'; fi
+
+Ran terminal command: cd degems-ecommerce-application && printf 'Old deployment references outside reports:\n' && if rg -n 'Dockerfile\.(storefront|admin|dispatch|ui)|apps/api/Dockerfile|docker-compose\.yml|deploy/nginx\.(production\.)?conf\.template' .github docker-compose.production.yml docker-compose.observability.yml nginx monitoring README.md docs --glob '!PRODUCTION_DEPLOYMENT_READINESS_REPORT.md' --glob '!PRODUCTION_CONTAINERIZATION_REPORT.md'; then exit 1; else printf 'None.\n'; fi && printf '\nDeployment artifacts:\n' && find docker nginx monitoring -maxdepth 5 -type f | sort | grep -E '(Dockerfile|nginx|prometheus|alerts|alertmanager|blackbox|grafana)'
+
+Ran terminal command: git -C degems-ecommerce-application status --short -- .dockerignore .github/workflows/ci.yml .github/workflows/build-containers.yml Dockerfile.ui apps/api/Dockerfile docker-compose.yml deploy/nginx.conf.template monitoring docker-compose.production.yml docker-compose.observability.yml docker nginx docs/PRODUCTION_DEPLOYMENT_READINESS_REPORT.md docs/PRODUCTION_CONTAINERIZATION_REPORT.md
+
+Implemented the deployment consolidation. The `readiness report` includes the architecture, inventory, removed assets, metrics/logging/tracing assessment, and failure analysis.
+
+Created four standardized `Dockerfiles`, the `production Compose stack`, `observability Compose stack`, `Nginx configuration`, and `Prometheus configuration`. Removed legacy Dockerfiles, duplicate Compose, and Nginx templates. No application business logic, Prisma schema, or migrations were changed.
+
+Validation passed: all four images built; frontend containers became healthy; Compose, Prometheus, Alertmanager, and Nginx configs validated; mock-backed proxy and monitoring tests confirmed routes, scrapes, Grafana provisioning, and Prometheus–Alertmanager connectivity. Production database, DNS/TLS renewal, and real alert delivery were not tested.
+
+**Blockers:** provision and verify external PostgreSQL/backups; supply production secrets, DNS, and DNS-01 certificates; configure Alertmanager delivery and scheduled API operations; address or formally accept missing frontend and business-action metrics; run live-environment recovery and routing checks.
+
+FINAL STATUS:
+
+DEPLOYMENT BLOCKERS IDENTIFIED
