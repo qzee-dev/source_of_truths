@@ -1,0 +1,80 @@
+If you're using GitHub Codespaces, run these commands to quickly find and free space:
+
+Check what's consuming space
+df -h
+
+du -sh .[!.]* * 2>/dev/null | sort -hr | head -30
+
+Find largest directories
+du -h --max-depth=2 /workspaces | sort -hr | head -50
+
+Clean Node.js caches
+rm -rf ~/.npm
+rm -rf ~/.cache
+
+Clean pnpm store (often several GB)
+pnpm store prune
+
+
+Check size first:
+
+du -sh ~/.local/share/pnpm/store
+
+Remove build artifacts
+
+For your DEGEMS project:
+
+find . -type d -name ".next" -exec rm -rf {} +
+find . -type d -name "dist" -exec rm -rf {} +
+find . -type d -name ".turbo" -exec rm -rf {} +
+find . -type d -name "coverage" -exec rm -rf {} +
+
+Remove old Docker data
+
+If Docker is installed:
+
+docker system df
+
+docker system prune -af
+
+docker volume prune -f
+
+Remove pnpm/node_modules and reinstall
+
+If space is critically low:
+
+find . -type d -name node_modules -prune -exec rm -rf {} +
+
+
+Then later:
+
+pnpm install
+
+Find files larger than 500 MB
+find / -type f -size +500M 2>/dev/null | sort
+
+Find top 50 largest files
+find . -type f -exec du -h {} + | sort -hr | head -50
+
+One-shot cleanup for a Next.js monorepo
+find . -type d \( -name .next -o -name dist -o -name coverage -o -name .turbo \) -prune -exec rm -rf {} +
+pnpm store prune
+rm -rf ~/.npm ~/.cache
+
+
+After cleanup, check available space again:
+
+df -h
+
+
+For your DEGEMS monorepo, the biggest space consumers are usually:
+
+node_modules
+.next
+.turbo
+coverage
+pnpm store
+Docker images/volumes
+
+
+Start with those before deleting anything else.
