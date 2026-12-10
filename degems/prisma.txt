@@ -1,0 +1,165 @@
+# Task: Audit, Reconcile and Enforce Flyway–Prisma Schema Consistency
+
+I want you to thoroughly investigate my DeGems e-commerce application and ensure that the PostgreSQL database schema managed by Flyway is fully consistent with the Prisma schema used by the application.
+
+## 1. Establish Schema Ownership
+
+My intended architecture is:
+
+- PostgreSQL: Primary database.
+- Flyway: Exclusive authority for database schema migrations.
+- Prisma: ORM and database access layer.
+- Prisma Client: Generated application database client.
+
+**Flyway must be the single source of truth for all production database schema changes.**
+
+Prisma must accurately represent the database structure managed by Flyway.
+
+Do not use Prisma Migrate to modify or manage the production database schema.
+
+## 2. Thoroughly Investigate Existing Files
+
+Inspect the entire repository, particularly:
+
+- `prisma/schema.prisma`
+- All existing Flyway migration SQL files.
+- Flyway configuration files.
+- Prisma configuration files.
+- Database initialization and seeding scripts.
+- Database models, relations and enums.
+- Database repository implementations.
+- Database transaction handling.
+- Root `package.json`.
+- Nx `project.json` configurations.
+- Dockerfiles and Docker Compose configurations.
+- CI/CD workflows.
+
+Identify every database table, column, relation, constraint, index, enum, default value and database-specific feature.
+
+Do not assume the Prisma schema and Flyway migrations are already aligned.
+
+## 3. Perform a Complete Schema Comparison
+
+Compare the final database structure produced by all Flyway migrations against `prisma/schema.prisma`.
+
+Check:
+
+- Table names and mappings.
+- Column names and mappings.
+- PostgreSQL data types.
+- UUID and generated identifiers.
+- Primary keys.
+- Foreign keys and referential actions.
+- One-to-one, one-to-many and many-to-many relationships.
+- Nullability.
+- Default values.
+- Unique constraints.
+- Composite constraints.
+- Indexes.
+- PostgreSQL enums.
+- Decimal precision and scale.
+- Timestamp precision and timezone handling.
+- JSON and JSONB fields.
+- Database extensions.
+- Triggers and database functions.
+- Generated columns and other database-specific features.
+
+Pay particular attention to Prisma attributes such as `@map`, `@@map`, `@db`, `@default`, `@unique`, `@@unique` and `@@index`.
+
+Identify missing, incompatible, redundant or incorrectly mapped definitions.
+
+## 4. Correct Any Inconsistencies
+
+Where inconsistencies exist:
+
+- Treat Flyway migrations as authoritative.
+- Update `schema.prisma` to reflect the actual Flyway-managed database.
+- Preserve existing application model names where possible.
+- Preserve existing application behaviour.
+- Correct incompatible types, relations, defaults and mappings.
+- Ensure Prisma Client continues to support existing application queries.
+
+If a genuine database change is necessary, create a new versioned Flyway migration.
+
+Never rewrite previously applied production migrations merely to make them match Prisma.
+
+Never delete migration history or blindly baseline an existing database.
+
+## 5. Validate Against a Real Database
+
+Use a disposable PostgreSQL database for validation.
+
+The process should:
+
+1. Create a clean test database.
+2. Apply all Flyway migrations in order.
+3. Validate Flyway migration history.
+4. Introspect the resulting database using Prisma.
+5. Compare the introspected schema against the maintained Prisma schema.
+6. Identify any remaining differences.
+7. Correct inconsistencies where necessary.
+8. Generate Prisma Client successfully.
+
+Do not use the production database for experimental migrations or destructive validation.
+
+## 6. Verify Prisma Client
+
+After reconciliation:
+
+- Run Prisma schema validation.
+- Generate Prisma Client.
+- Verify all existing database imports.
+- Verify repository and service implementations.
+- Verify transactions and relations.
+- Run applicable integration tests.
+
+Do not remove Prisma or replace it with another ORM.
+
+## 7. Enforce Consistency in CI/CD
+
+Establish an automated validation process ensuring future Flyway migrations cannot silently introduce schema inconsistencies.
+
+The validation should:
+
+- Apply Flyway migrations to a disposable PostgreSQL database.
+- Validate migration history.
+- Check Prisma schema consistency against the migrated database.
+- Generate Prisma Client.
+- Fail CI when incompatible schema differences are detected.
+
+Account for PostgreSQL features that Prisma introspection cannot fully represent. Do not automatically overwrite the maintained Prisma schema with introspection output.
+
+Keep this validation compatible with the existing Nx monorepo and centralised pnpm dependency management.
+
+## 8. Protect Existing DeGems Functionality
+
+Do not break or rewrite:
+
+- Customer accounts.
+- Authentication and authorisation.
+- Products and categories.
+- Inventory management.
+- Orders.
+- Checkout.
+- Paystack payments.
+- Payment reconciliation.
+- Shipping and dispatch.
+- Notifications.
+- Existing API contracts.
+- Database transactions.
+
+Do not introduce unnecessary dependencies or infrastructure.
+
+## 9. Final Report
+
+Provide:
+
+1. Original schema audit findings.
+2. Tables and models successfully compared.
+3. All inconsistencies discovered.
+4. Changes made to Prisma schema.
+5. New Flyway migrations created, if necessary.
+6. Prisma Client generation results.
+7. Flyway migration validation results.
+8. Database integration test results.
+9. CI
